@@ -1,0 +1,115 @@
+/* Body Selector */
+body {
+    background: black;
+    margin: 0; /* Important: Remove default body margin */
+    padding: 0; /* Important: Remove default body padding */
+    font-family: 'Inter', sans-serif; /* Recommended font */
+}
+
+/* New container for overall layout */
+.app-container {
+    display: flex; /* Use flexbox to arrange sideNav and main content */
+    min-height: 100vh; /* Ensure it takes full viewport height */
+}
+
+/* Modified .sideNav Class Selector */
+.sideNav {
+    height: 100%;
+    /* Remove fixed width */
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    background-color: #232323;
+    padding: 15px 10px;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white; /* Ensure text in sideNav is visible */
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+/* .whole-page Class Selector */
+.whole-page {
+    padding: 50px;
+    text-align: center;
+    background: black;
+    color: white;
+    /* Adjust margin to only push content away from the nav */
+    margin-left: 25%;
+    width: 75%;
+    box-sizing: border-box;
+}
+
+/* .icons Class Selector */
+.icons {
+    padding-right: 10px;
+    width: 30px;
+    height: 30px;
+}
+
+/* ul Selector */
+ul {
+    list-style: none;
+    margin: 25px 0; /* Adjust margin for a cleaner look */
+    padding: 0; /* Remove default padding for ul */
+    display: flex; /* Display list items in a row */
+    gap: 1rem; /* Add space between list items */
+}
+
+/* li.main-list Selector to get only the list items on the main page */
+li.main-list {
+    padding: 25px;
+    border-bottom: solid 3px white;
+    font-size: larger;
+    display: flex; /* Make list items flexible to align icon and text */
+    align-items: center; /* Vertically center content */
+    justify-content: center; /* Center content horizontally */
+    margin-bottom: 10px; /* Add some space between list items */
+    border-radius: 8px; /* Rounded corners */
+    background-color: #333; /* Slightly different background for list items */
+}
+
+/* Input field styling */
+input[type="text"] {
+    padding: 10px 15px;
+    margin-bottom: 20px;
+    width: calc(100% - 100px);
+    max-width: 400px;
+    border: 1px solid #555;
+    border-radius: 8px;
+    background-color: #444;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+input[type="text"]::placeholder {
+    color: #bbb;
+}
+
+input[type="text"]:focus {
+    border-color: #007bff;
+}
+
+/* nav Selector - modified */
+nav {
+    /* Use 'fit-content' to make the nav element only as wide as its content */
+    width: fit-content;
+    background: #1d1f1d;
+    margin: 20px 30px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+}
+
+/* The .news-article class you might have in your CryptoNews component */
+.news-article a {
+    color: white;
+    text-decoration: none;
+}
+

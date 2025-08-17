@@ -1,0 +1,56 @@
+/*
+ * This CSS block explicitly overrides any conflicting dark mode styles.
+ * It ensures the entire application uses a light theme with visible text
+ * and correctly displays the two-panel layout.
+ */
+
+/*
+ * Force a light background and dark text on all top-level elements
+ * to resolve the Outlet and body color conflicts.
+ */
+body, #root, .app-container {
+  background-color: #f7fafc !important;
+  color: #2d3748 !important;
+}
+
+/*
+ * Ensure the sidebar and its content are also light.
+ * This should fix the left nav panel from being dark.
+ */
+.side-panel {
+  background-color: #ffffff !important;
+  border-right-color: #e2e8f0 !important;
+}
+
+/*
+ * Fix the button visibility by setting a light background and dark text color.
+ * The Home and CryptoNews buttons should now be clearly visible.
+ */
+button.nav-button {
+  background-color: #ffffff !important;
+  color: #2d3748 !important;
+  border: 1px solid #cbd5e0 !important;
+}
+
+/*
+ * Apply styles to the button icons as well, in case they are affected.
+ */
+.nav-button svg {
+  color: #4a5568 !important;
+}
+
+/*
+ * Address the "funny colors" and clipping by resetting colors on the main content area.
+ */
+.main-panel {
+  background-color: #f7fafc !important;
+  color: #2d3748 !important;
+}
+
+/*
+ * Additional resets for specific components if they still have issues.
+ */
+h1, h2, h3, p, span {
+  color: inherit !important;
+}
+

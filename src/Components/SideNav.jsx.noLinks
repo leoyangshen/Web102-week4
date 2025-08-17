@@ -1,0 +1,12 @@
+import CryptoNews from "./CryptoNews.jsx"
+function SideNav () {
+    return (
+        <div className="sidenav">
+            <h1>here is my side nav bar</h1>
+	    <CryptoNews />
+        </div>
+    )
+
+}
+
+export default SideNav

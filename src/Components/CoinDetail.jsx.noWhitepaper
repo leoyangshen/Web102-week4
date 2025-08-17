@@ -1,0 +1,143 @@
+// src/Components/CoinDetail.jsx
+
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import CoinChart from "./CoinChart";
+const API_KEY = import.meta.env.VITE_APP_API_KEY;
+
+const CoinDetail = () => {
+    const { symbol } = useParams();
+    const [fullDetails, setFullDetails] = useState(null);
+
+    useEffect(() => {
+        const getCoinDetail = async () => {
+            try {
+                const details = await fetch(
+                    `https://min-api.cryptocompare.com/data/pricemultifull?fsyms=${symbol}&tsyms=USD&api_key=${API_KEY}`
+                );
+                const detailsJson = await details.json();
+
+                const description = await fetch(
+                    `https://min-api.cryptocompare.com/data/all/coinlist?api_key=${API_KEY}`
+                );
+                const descripJson = await description.json();
+
+                if (detailsJson.DISPLAY && descripJson.Data) {
+                    setFullDetails({
+                        numbers: detailsJson.DISPLAY,
+                        textData: descripJson.Data
+                    });
+                } else {
+                    console.error("API returned incomplete data for", symbol);
+                }
+
+            } catch (error) {
+                console.error("Error fetching coin details:", error);
+            }
+        };
+
+        getCoinDetail();
+    }, [symbol]);
+
+    // Added a more comprehensive check before rendering
+    if (!fullDetails || !fullDetails.numbers || !fullDetails.textData || !fullDetails.textData[symbol]) {
+        return <div style={{ color: "white", textAlign: "center", padding: "20px" }}>Loading or no data available for this coin...</div>;
+    }
+
+    const { numbers, textData } = fullDetails;
+    const coin = textData[symbol];
+    const displayData = numbers[symbol]?.USD;
+
+    return (
+        <div className="centered-content-container" style={{ color: "white" }}>
+            <h1 style={{textAlign: "center"}}>{coin.FullName}</h1>
+            <div style={{textAlign: "center"}}>
+              <img
+                  className="images"
+                  src={`https://www.cryptocompare.com${displayData?.IMAGEURL}`}
+                  alt={`Small icon for ${symbol} crypto coin`}
+              />
+            </div>
+            
+            <p dangerouslySetInnerHTML={{ __html: coin.Description }}></p>
+            <p>
+                This coin was built with the algorithm {" "}
+                {coin.Algorithm} {" "}
+            </p>
+
+            <table className="detail-table">
+                <tbody>
+                    <tr>
+                        <th>Launch Date</th>
+                        <td>{coin.AssetLaunchDate}</td>
+                    </tr>
+                    <tr>
+                        <th>Website</th>
+                        <td>
+                            {coin.WebsiteUrl ? (
+                                <a href={coin.WebsiteUrl} target="_blank" rel="noopener noreferrer">
+                                    {coin.WebsiteUrl}
+                                </a>
+                            ) : (
+                                "N/A"
+                            )}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Whitepaper</th>
+                        <td>
+                            {coin.WhitePaperUrl ? (
+                                <a href={coin.WhitePaperUrl} target="_blank" rel="noopener noreferrer">
+                                    View Whitepaper
+                                </a>
+                            ) : (
+                                "N/A"
+                            )}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Monetary Symbol</th>
+                        <td>{displayData?.TOSYMBOL}</td>
+                    </tr>
+                    <tr>
+                        <th>Market</th>
+                        <td>{displayData?.MARKET}</td>
+                    </tr>
+                    <tr>
+                        <th>Last Transaction</th>
+                        <td>{displayData?.LASTUPDATE}</td>
+                    </tr>
+                    <tr>
+                        <th>Last Transaction Value</th>
+                        <td>{displayData?.LASTVOLUME}</td>
+                    </tr>
+                    <tr>
+                        <th>Volume</th>
+                        <td>{displayData?.VOLUME24HOUR}</td>
+                    </tr>
+                    <tr>
+                        <th>Today's Open Price</th>
+                        <td>{displayData?.OPEN24HOUR}</td>
+                    </tr>
+                    <tr>
+                        <th>Highest Price during the Day</th>
+                        <td>{displayData?.HIGH24HOUR}</td>
+                    </tr>
+                    <tr>
+                        <th>Lowest Price during the Day</th>
+                        <td>{displayData?.LOW24HOUR}</td>
+                    </tr>
+                    <tr>
+                        <th>Change from the last day</th>
+                        <td>{displayData?.CHANGE24HOUR}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <CoinChart symbol={symbol} />
+        </div>
+    );
+};
+
+export default CoinDetail;
+

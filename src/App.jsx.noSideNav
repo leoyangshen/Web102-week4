@@ -1,0 +1,114 @@
+import { useState, useEffect } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
+import './App.css'
+const API_KEY = import.meta.env.VITE_APP_API_KEY
+// import CoinInfo from "./Components/CoinInfo.jsx"
+// import SideNav from "./Components/SideNav.jsx"
+
+function App() {
+  const [list, setList] = useState(null);
+  const [filteredResults, setFilteredResults] = useState([])
+  const [searchInput, setSearchInput] = useState("")
+
+  useEffect( () => {
+	const fetchAllCoinData = async () => {
+	  const response = await fetch( "https://min-api.cryptocompare.com/data/all/coinlist?api_key=" + API_KEY );
+	  const json = await response.json();
+	  setList(json);
+	  console.log(`At useEffect, json has: ${json}`);
+	  console.log(`At useEffect, list has: ${list}`);
+	};
+	fetchAllCoinData().catch(console.error);
+  }, []);
+
+  const searchItems = searchValue => {
+    setSearchInput(searchValue);
+    if (searchValue !== "") {
+// const filteredData = Object.keys(list.Data).filter((item) => Object.values(item).join("").toLowerCase().includes(searchValue.toLowerCase()));
+        const filteredData = Object.keys(list.Data).filter( (coinSymbol) => {
+        // Get the full coin data object using the symbol
+	  const coinData = list.Data[coinSymbol];
+     // Now, you can get the values from the coinData object
+     // Or, more precisely, check specific properties you want to search
+          const searchableString = [
+            coinData.FullName,
+            coinData.Symbol,
+            coinData.Algorithm,
+            coinData.ProofType // Assuming these are the fields you want to search
+         ].filter(Boolean).join(" ").toLowerCase(); // Filter(Boolean) removes null/undefined, join with space for better searching
+	 return searchableString.includes(searchValue.toLowerCase());
+        });
+    	setFilteredResults(filteredData);
+    } else {
+        setFilteredResults(Object.keys(list.Data));
+    }
+  };
+  console.log(`Just before return, list has: ${list}`);
+
+// Inside App function's return statement
+  return (
+   <div className="app-container">
+     <SideNav className="sideNav" />
+     <div className="whole-page">
+      <h1>My Crypto List</h1>
+      <h2>Showing 20 Coins, but query your favorite coin any time</h2>
+      <input
+        type="text"
+        placeholder="Search for a cryptocurrency..."
+        onChange={(e) => searchItems(e.target.value)}
+        value={searchInput}
+      />
+      <ul>
+      {/* Add a loading state or check for list.Data before attempting to render */}
+      {!list || !list.Data ? (
+        // Display a loading message or spinner while data is being fetched
+        <p>Loading cryptocurrencies...</p>
+      ) : searchInput.length > 0 ? (
+        // Render filtered results if search input is active and data is loaded
+        filteredResults.map((coin) => {
+          const coinData = list.Data[coin];
+          // Re-apply filtering conditions here if searchItems only filters by symbol/name
+          // If searchItems already ensures these conditions, this inner 'if' can be removed
+          if (
+            coinData && // Ensure coinData exists
+            coinData.IsTrading &&
+            coinData.Algorithm !== "N/A" &&
+            coinData.ProofType !== "N/A"
+          ) {
+            return (
+              <CoinInfo
+                key={coin}
+                image={coinData.ImageUrl}
+                name={coinData.FullName}
+                symbol={coinData.Symbol}
+              />
+            );
+          }
+	  else return null; // Return null for items that don't meet conditions
+        })
+      ) : (
+        // Render the default list (first 20 filtered coins) if search input is empty and data is loaded
+        Object.entries(list.Data)
+          .filter(
+            ([_, coinData]) =>
+              coinData.IsTrading &&
+              coinData.Algorithm !== "N/A" &&
+              coinData.ProofType !== "N/A"
+          )
+          .slice(0, 20)
+          .map(([coin, coinData]) => (
+            <CoinInfo
+              key={coin}
+              image={coinData.ImageUrl}
+              name={coinData.FullName}
+              symbol={coinData.Symbol}
+            />
+          ))
+      )}
+    </ul>
+   </div>
+  </div>
+ );
+}
+export default App;
